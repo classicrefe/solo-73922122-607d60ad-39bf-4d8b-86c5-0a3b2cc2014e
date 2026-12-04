@@ -1,17 +1,17 @@
 services:
   waterhall:
     build: .
-    image: waterhall-pool:1.0.0
+    image: waterhall-pool:1.1.0
     container_name: waterhall-pool
     ports:
       - "8000:8000"
     environment:
-      DB_PATH: /data/waterhall.db
+      # 沿用仓库自带的旧 SQLite 库（./data/demo.db，含上一轮演示账）；
+      # 应用启动时会自动把旧表结构迁移到含溢水列的新 schema，历史行保留。
+      DB_PATH: /data/demo.db
       POOL_CAPACITY: "1000"
       INITIAL_LEVEL: "600"
     volumes:
-      - waterhall-data:/data
+      # 直接挂载宿主 data 目录：旧库即 /data/demo.db，新增溢水流水持久化在宿主
+      - ./data:/data
     restart: unless-stopped
-
-volumes:
-  waterhall-data:
